@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-export LIBFFI_VERSION=3.5.2
+export LIBFFI_VERSION=3.8.0
 export ANDROID=1
 #export LWJGL_BUILD_ARCH=arm64
 

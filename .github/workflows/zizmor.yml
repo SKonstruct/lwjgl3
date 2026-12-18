@@ -1,0 +1,38 @@
+# Statically analyzes this repository's GitHub Actions workflows for security
+# issues using zizmor (https://docs.zizmor.sh). Findings are uploaded to the
+# repository's Security tab via GitHub code scanning (SARIF).
+name: zizmor
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+    paths:
+      - .github/**
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  zizmor:
+    name: zizmor
+    if: github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read         # checkout the repository
+      actions: read          # read workflow definitions (private repos)
+      security-events: write # upload SARIF results to code scanning
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@3dc1ecc9bcb9e94e9b2c709687979e1298497054 # v0.6.2
+        with:
+          persona: regular
+          advanced-security: true # Upload findings to the repository's Security tab (default behavior).

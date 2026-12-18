@@ -10,6 +10,42 @@ import harfbuzz.*
 val hb_ot = "OpenType".nativeClass(Module.HARFBUZZ, prefix = "HB_OT", prefixMethod = "hb_ot_", binding = HARFBUZZ_BINDING_DELEGATE) {
     javaImport("static org.lwjgl.util.harfbuzz.HarfBuzz.*")
 
+    // hb-ot-fetch.h
+
+    EnumConstant(
+        "BITS_TAG_FS_TYPE".enum("HB_TAG ('f','s','t','p')"),
+        "BITS_TAG_FS_SELECTION".enum("HB_TAG ('f','s','s','l')"),
+        "BITS_TAG_MAC_STYLE".enum("HB_TAG ('m','c','s','t')"),
+        "BITS_TAG_IS_FIXED_PITCH".enum("HB_TAG ('f','x','p','t')"),
+        "BITS_TAG_UNICODE_RANGE_1".enum("HB_TAG ('u','r','n','1')"),
+        "BITS_TAG_UNICODE_RANGE_2".enum("HB_TAG ('u','r','n','2')"),
+        "BITS_TAG_UNICODE_RANGE_3".enum("HB_TAG ('u','r','n','3')"),
+        "BITS_TAG_UNICODE_RANGE_4".enum("HB_TAG ('u','r','n','4')"),
+        "BITS_TAG_CODE_PAGE_RANGE_1".enum("HB_TAG ('c','p','r','1')"),
+        "BITS_TAG_CODE_PAGE_RANGE_2".enum("HB_TAG ('c','p','r','2')")
+    )
+
+    EnumConstant(
+        "NUMBER_TAG_FONT_X_MIN".enum("HB_TAG ('x','m','i','n')"),
+        "NUMBER_TAG_FONT_Y_MIN".enum("HB_TAG ('y','m','i','n')"),
+        "NUMBER_TAG_FONT_X_MAX".enum("HB_TAG ('x','m','a','x')"),
+        "NUMBER_TAG_FONT_Y_MAX".enum("HB_TAG ('y','m','a','x')")
+    )
+
+    uint32_t(
+        "fetch_bits",
+
+        hb_face_t.p("face"),
+        hb_ot_bits_tag_t("tag")
+    )
+
+    int32_t(
+        "fetch_number",
+
+        hb_face_t.p("face"),
+        hb_ot_number_tag_t("tag")
+    )
+
     // hb-ot-color.h
 
     EnumConstant(
@@ -81,6 +117,29 @@ val hb_ot = "OpenType".nativeClass(Module.HARFBUZZ, prefix = "HB_OT", prefixMeth
         "color_has_svg",
 
         hb_face_t.p("face")
+    )
+
+    unsigned_int(
+        "color_get_svg_document_count",
+
+        hb_face_t.p("face")
+    )
+
+    hb_bool_t(
+        "color_glyph_get_svg_document_index",
+
+        hb_face_t.p("face"),
+        hb_codepoint_t("glyph"),
+        Check(1)..nullable..unsigned_int.p("svg_document_index")
+    )
+
+    hb_bool_t(
+        "color_get_svg_document_glyph_range",
+
+        hb_face_t.p("face"),
+        unsigned_int("svg_document_index"),
+        Check(1)..nullable..hb_codepoint_t.p("start_glyph_id"),
+        Check(1)..nullable..hb_codepoint_t.p("end_glyph_id")
     )
 
     hb_blob_t.p(
@@ -534,7 +593,7 @@ val hb_ot = "OpenType".nativeClass(Module.HARFBUZZ, prefix = "HB_OT", prefixMeth
     )
 
     hb_bool_t(
-        "ot_layout_get_font_extents",
+        "layout_get_font_extents",
 
         hb_font_t.p("font"),
         hb_direction_t("direction"),
@@ -544,7 +603,7 @@ val hb_ot = "OpenType".nativeClass(Module.HARFBUZZ, prefix = "HB_OT", prefixMeth
     )
 
     hb_bool_t(
-        "ot_layout_get_font_extents2",
+        "layout_get_font_extents2",
 
         hb_font_t.p("font"),
         hb_direction_t("direction"),
@@ -571,7 +630,7 @@ val hb_ot = "OpenType".nativeClass(Module.HARFBUZZ, prefix = "HB_OT", prefixMeth
     )
 
     hb_bool_t(
-        "ot_layout_get_baseline2",
+        "layout_get_baseline2",
 
         hb_font_t.p("font"),
         hb_ot_layout_baseline_tag_t("baseline_tag"),
@@ -929,6 +988,10 @@ val hb_ot = "OpenType".nativeClass(Module.HARFBUZZ, prefix = "HB_OT", prefixMeth
 
     // hb-ot-shape.h
 
+    IntConstant(
+        "SHAPE_BUFFER_FORMAT_SERIAL".."1"
+    )
+
     void(
         "shape_glyphs_closure",
 
@@ -954,6 +1017,12 @@ val hb_ot = "OpenType".nativeClass(Module.HARFBUZZ, prefix = "HB_OT", prefixMeth
         unsigned_int("start_offset"),
         AutoSize("tags")..Check(1)..unsigned_int.p("tag_count"),
         hb_tag_t.p("tags")
+    )
+
+    unsigned_int(
+        "shape_get_buffer_format_serial",
+
+        void()
     )
 
     // hb-ot-var.h

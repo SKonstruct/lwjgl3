@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e
-export LIBFFI_VERSION=3.5.2
+export LIBFFI_VERSION=3.8.0
 # Downloads are pinned and checked: both end up linked into the app.
-LIBFFI_SHA256=f3a3082a23b37c293a4fcd1053147b371f2ff91fa7ea1b2a52e335676bac82dc
+LIBFFI_SHA256=7da3e2d9a171eb0a038f592ecad3ff2bb2550f3496d87b3b29ad0cf4430c0db4
 SHADERC_VERSION=0.0.2
 SHADERC_SHA256=d806790ed3187734643bf8a8790ab5739ff76c10e13ea6304d7d4fe8e9a179c1
 export LWJGL_BUILD_ARCH=arm64
@@ -22,7 +22,7 @@ if [ "$SKIP_LIBFFI" != "1" ]; then
 
   # Patch generator to produce iOS arm64 only
   sed -i'.bak' \
-      -e '/\(64_platform\)/! s/build_target(ios_/#build_target(ios_/g' \
+      -e '/ios_device_arm64_platform/! s/build_target(ios_/#build_target(ios_/g' \
       generate-darwin-source-and-headers.py
 
   # Generate configure file
@@ -33,7 +33,7 @@ if [ "$SKIP_LIBFFI" != "1" ]; then
 
   # Touch armv7 headers so Xcode's Copy Headers phase doesn't fail
   mkdir -p darwin_ios/include
-  touch darwin_ios/include/ffitarget_armv7.h darwin_ios/include/ffi_armv7.h
+  touch darwin_ios/include/ffitarget_armv7.h darwin_ios/include/ffi_armv7.h darwin_ios/include/ffitarget_x86_64.h darwin_ios/include/ffi_x86_64.h
 
   # Build libffi
   # libffi's project still targets iOS 8, below what current SDKs build for; failing here
@@ -78,6 +78,7 @@ yes | ant -Dplatform.macos=true \
   -Dbinding.lz4=false \
   -Dbinding.meow=false \
   -Dbinding.meshoptimizer=false \
+  -Dbinding.mimalloc=false \
   -Dbinding.nfd=false \
   -Dbinding.nuklear=false \
   -Dbinding.odbc=false \
